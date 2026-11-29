@@ -131,17 +131,6 @@
 	pointer-events: auto;
 }
 
-@keyframes legendItemIn {
-	from {
-		opacity: 0;
-		transform: translateY(6px) scale(0.95);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0) scale(1);
-	}
-}
-
 @supports (container-type: scroll-state) {
 	@container pto-legend scroll-state(stuck: bottom) {
 		.live {
@@ -203,7 +192,8 @@
 			}
 
 			.item {
-				animation: legendItemIn 120ms ease-out forwards;
+				--legend-item-keyframes: legend-item-in;
+				animation: var(--legend-item-keyframes) 120ms ease-out forwards;
 
 				&:nth-child(1) {
 					animation-delay: 0ms;

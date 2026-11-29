@@ -3,10 +3,13 @@
 ## Purpose
 
 The app's cross-cutting stylesheets; a component's own stylesheet sits beside it (`shared/donate/donate.css`,
-`pages/planner/contact.css`, `pages/planner/legend.module.css`, `tutorial/driver.css`). Tailwind CSS is configured entirely in CSS; there is no
-`tailwind.config.*` anywhere in the repo. PostCSS runs a single plugin (`@tailwindcss/postcss`, see
-[`postcss.config.mjs`](../../../postcss.config.mjs)) and [`index.css`](./index.css) is the whole configuration surface: tokens, custom variants and
-custom utilities are all declared here in CSS at-rules.
+`pages/planner/contact.css`, `pages/planner/legend.module.css`, `tutorial/driver.css`), and the keyframes it runs do
+not: every `@keyframes` in the app is declared here, in `animations/index.css` (see *Keyframes*).
+
+Tailwind CSS is configured entirely in CSS; there is no `tailwind.config.*` anywhere in the repo. PostCSS runs a
+single plugin (`@tailwindcss/postcss`, see [`postcss.config.mjs`](../../../postcss.config.mjs)) and
+[`index.css`](./index.css) is the whole configuration surface: tokens, custom variants and custom utilities are all
+declared here in CSS at-rules.
 
 `index.css` is the entry point, imported through the `@styles/*` alias by `layout.tsx`,
 [`global-error.tsx`](../../app/global-error.tsx) and [`global-not-found.tsx`](../../app/global-not-found.tsx). The tour's stylesheet,
@@ -27,7 +30,7 @@ fails on a scanned test, e2e spec or Markdown file and on any palette utility in
 | [`base/index.css`](./base/index.css) | `@layer base`: element defaults: border/outline colour, body background and glow, scrollbar styling, the shared transition on buttons and shadcn slots |
 | [`theme/index.css`](./theme/index.css) | `@theme inline` bridges the design tokens into Tailwind's namespaces; `@theme static` always emits the Tailwind theme variables a CSS module reads (`--spacing`, `--text-xs`, `--text-sm`, `--text-3xl`, `--shadow-lg`, at Tailwind's own values); also the `dark` and `hover` custom variants |
 | [`utilities/index.css`](./utilities/index.css) | `@utility hit-area-stable`, `hit-area-stable-tilt`, `icon-first-line`, `quiet-link`, `highlighter`, and the functional `px-safe-*` and `p-safe-*` |
-| [`animations/index.css`](./animations/index.css) | `@layer animations`: keyframes, the root view-transition, the reduced-motion block |
+| [`animations/index.css`](./animations/index.css) | `@layer animations`: every keyframe in the app, the root view-transition, the reduced-motion block |
 | [`global/index.css`](./global/index.css) | The design tokens: `:root` and the `[data-theme="dark"]` overrides. Deliberately unlayered |
 | [`vendor/index.css`](./vendor/index.css) | `@layer vendor`: `flag-icons`, cookie-consent and boneyard-js overrides, `::selection` |
 | [`palette.ts`](./palette.ts) | The tokens' JS twin: the colours a consumer that cannot read a custom property takes by value (the Stripe iframe, the skeletons, the PDF, the confetti) |
@@ -79,6 +82,30 @@ durations to pick how it animates the panel, and `0.01ms` on both an animation a
 on every panel that mounts open; `[data-slot="collapsible-content"]` and `[data-slot="accordion-panel"]` are
 animated by motion, so no CSS duration on them draws anything. `index.test.ts` holds the two slots to the ones
 the components render.
+
+## Keyframes
+
+**Every `@keyframes` in the app lives in [`animations/index.css`](./animations/index.css), inside `@layer animations`,
+and nowhere else**: not in a component's stylesheet, not in a CSS module, not in a string. Outside a CSS module a
+keyframe's name is global whichever file declares it, so this file is where a reader looks for one, and the component
+keeps only the rule that runs it. Names are kebab-case (`legend-item-in`, `term-blink`), which a Tailwind arbitrary
+value spells as written, where it would read a snake-case name's underscores as spaces, and every keyframe here has a
+caller.
+
+How a caller names one depends on the file it sits in:
+
+- A plain stylesheet beside a component (`contact.css`, `donate.css`, `driver.css`) writes the name in its
+  `animation`, and a class writes it in an arbitrary value (`animate-[marquee_…]`, `[animation:term-blink_…]`).
+- **A CSS module passes the name through a custom property it declares on the same rule.**
+  [`legend.module.css`](../modules/pages/planner/legend.module.css) runs `legend-item-in` on `.item` with
+  `--legend-item-keyframes: legend-item-in;` and `animation: var(--legend-item-keyframes) 120ms ease-out forwards;`.
+  Turbopack compiles a `.module.css` with Lightning CSS, which scopes every animation name the module spells, whether
+  the module declares that keyframe or not: `animation: legend-item-in …` ships as `<hash>_legend-item-in`, a keyframe
+  no stylesheet declares, so the items never animate and nothing fails. The quoted form (`"legend-item-in"`) is renamed
+  the same way, and `:global(legend-item-in)` inside the value ships as literal, invalid CSS. A custom property's value
+  is the one place the compiler leaves untouched, and `var()` hands the name to `animation` when the style is
+  computed. Declaring the property on the rule that reads it gives the element its own value, so no ancestor's can
+  reach it, and the contract suite counts that declaration for the module.
 
 ## Design tokens
 
@@ -236,9 +263,9 @@ instead would drop it from `pnpm format:all` and `pnpm lint:all` alike.
 - **`animations/index.css` declares no `shimmer` keyframe, and must not grow one.** Nothing could reach it:
   no rule writes `animation: shimmer`, `theme/index.css` declares no `--animate-*` variable so Tailwind can
   generate no `animate-shimmer` utility, and `boneyard-js` injects its own `@keyframes bs-<uid>` at runtime for
-  `animate: 'shimmer'`, never one called `shimmer`. Every other keyframe in the file has a named caller. A
-  keyframe by that name would read like the skeleton animation and not be one, which is exactly what makes
-  the next reader wire a component to it.
+  `animate: 'shimmer'`, never one called `shimmer`. Every other keyframe in the file has a caller. A keyframe by that
+  name would read like the skeleton animation and not be one, which is exactly what makes the next reader wire a
+  component to it.
 - `--container-8xl` in `theme/index.css` exists for one class, `max-w-8xl` in `planner/page.tsx`.
   Tailwind resolves `max-w-*` from `--max-width-*`, then `--spacing-*`, then `--container-*`, so a
   `--max-width-8xl` beside it would shadow it, and deleting `--container-8xl` would silently drop the class.

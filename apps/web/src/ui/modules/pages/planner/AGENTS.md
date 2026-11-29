@@ -205,6 +205,12 @@ it), because only the container query knows whether the card is stuck.
 `@container pto-legend scroll-state(stuck: bottom)`. A fallback for browsers without `scroll-state()` belongs
 beside `Legend.tsx`, with a CSS rule that consumes it, not in another component reaching in by DOM id.
 
+**The items' entrance when the stuck card expands is `legend-item-in`, declared in
+[`animations/index.css`](../../../styles/animations/index.css) with every other keyframe of the app.** A CSS module
+cannot name a global keyframe directly, so `.item` declares `--legend-item-keyframes: legend-item-in` and its
+`animation` reads that property, so renaming the keyframe means renaming that value. The *Keyframes* section of
+[`ui/styles/AGENTS.md`](../../../styles/AGENTS.md) says why.
+
 **The sticky container never changes height, which is what stops the Legend flickering at the edge.** The
 compact stuck form is shorter than the open card, and a `bottom: 0` sticky box unsticks once its natural bottom
 rises into view, so a card that shrank on sticking would toggle every frame inside a band as tall as the
