@@ -41,7 +41,7 @@ src/
   components/      Demo wrappers, the token visualizers, PropsTable, demos/
   lib/             app-version (read from apps/web/package.json at build time), the Mermaid
                    pipeline (mermaid-plugin.ts + mermaid-render.ts at build, mermaid.ts for zoom), analytics
-  styles/          global.css, read its header before touching the import order
+  styles/          global.css, read its header before touching the import order; animations.css, every keyframe
   assets/          the app's logo, copied from apps/web/public/static/images
 e2e/               Playwright against the built site: the smoke set, the demos, the Tailwind sources, consent
 astro.config.ts    Starlight config, the @ui alias, the sidebar
