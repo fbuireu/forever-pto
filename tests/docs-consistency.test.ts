@@ -4279,6 +4279,12 @@ describe("the custom properties of apps/web are declared where something sets th
 		expect(declaring("@theme {\n\t--legend-gap: 1rem;\n}")).toEqual(["synthetic.module.css:1 --legend-gap"]);
 	});
 
+	it("counts a name a CSS module declares on the rule that reads it, the route a module takes to name a global keyframe", () => {
+		const css = ".a {\n\t--a-keyframes: a-in;\n\tanimation: var(--a-keyframes) 1s;\n}";
+
+		expect(undeclared({ uses: [cssUses({ path: "synthetic.module.css", text: css })], known: new Set() })).toEqual([]);
+	});
+
 	it("reads a census that holds every kind of declaration the tree makes", () => {
 		expect(webProduction.length).toBeGreaterThan(300);
 		expect(stylesheets.length).toBeGreaterThan(5);
@@ -4300,6 +4306,145 @@ describe("the custom properties of apps/web are declared where something sets th
 
 	it("declares every custom property a class, a style or a stylesheet reads, in a token file, in the code that sets it or in the library that does", () => {
 		expect(undeclared({ uses: scanned, known: declared, knownForModules: declaredForModules })).toEqual([]);
+	});
+});
+
+describe("every keyframe lives in its package's animations stylesheet, where a reader looks for it, and something runs it", () => {
+	const ANIMATION_SHEETS = new Map([
+		[WEB, `${WEB_SRC}/ui/styles/animations/index.css`],
+		[DOCS, `${DOCS}/src/styles/animations.css`],
+	]);
+	const SCANNED = /\.(?:css|astro|mdx|[cm]?[jt]sx?)$/;
+	const MDX = /\.mdx$/;
+	const CSS_MODULE = /\.module\.css$/;
+	const KEYFRAMES = /@keyframes\s+([^\s{]+)/g;
+	const ANIMATION_VALUE =
+		/(?<![\w-])(animation(?:-name)?|animationName|--[\w-]+)\s*:\s*([^;{}\]\n]*)|(?<![\w-])animate-\[([^\]\n]*)\]/g;
+	const NAME_TOKEN = /[A-Za-z0-9-]+/g;
+	const KEBAB_CASE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+	const DIRECT_PROPERTY = /^animation(?:-name)?$/;
+
+	interface Source {
+		path: string;
+		text: string;
+	}
+
+	interface Site {
+		path: string;
+		at: string;
+		name: string;
+	}
+
+	interface Caller extends Site {
+		property: string;
+	}
+
+	const stylesIn = ({ path, text }: Source): string =>
+		MDX.test(path)
+			? [...text.matchAll(ASTRO_STYLE)].reduce(
+					(kept, match) => kept.slice(0, match.index) + match[0] + kept.slice(match.index + match[0].length),
+					text.replace(/[^\n]/g, " "),
+				)
+			: text;
+
+	const keyframesIn = (source: Source): Site[] => {
+		const styles = stylesIn(source);
+		return [...styles.matchAll(KEYFRAMES)].map((match) => ({
+			path: source.path,
+			at: `${source.path}:${lineAt({ source: styles, at: match.index })}`,
+			name: match[1] ?? "",
+		}));
+	};
+
+	const callersIn = (source: Source): Caller[] => {
+		const styles = stylesIn(source);
+		return [...styles.matchAll(ANIMATION_VALUE)].flatMap((match) =>
+			((match[2] ?? match[3] ?? "").match(NAME_TOKEN) ?? []).map((name) => ({
+				path: source.path,
+				at: `${source.path}:${lineAt({ source: styles, at: match.index })}`,
+				name,
+				property: match[1] ?? "animate",
+			})),
+		);
+	};
+
+	const sitesOf = (found: Site[]): string[] => found.map(({ at, name }) => `${at} ${name}`);
+	const packageOf = (path: string): string => WORKSPACE_PACKAGES.find((pkg) => path.startsWith(`${pkg}/`)) ?? "";
+
+	const sources = trackedFiles
+		.filter((path) => packageOf(path) !== "" && SCANNED.test(path) && !TEST_FILE.test(path))
+		.map((path) => ({ path, text: read(path) }));
+	const declared = sources.flatMap((source) => keyframesIn(source));
+	const callers = sources.flatMap((source) => callersIn(source));
+
+	it("finds a keyframe in a stylesheet, a style block or a string, an MDX page's only in its style block, and a caller in a declaration, a custom property or a class", () => {
+		expect(sitesOf(keyframesIn({ path: "a.module.css", text: ".a {\n}\n@keyframes a-in {\n}" }))).toEqual([
+			"a.module.css:3 a-in",
+		]);
+		expect(sitesOf(keyframesIn({ path: "B.astro", text: "<style>\n  @keyframes b-in {\n  }\n</style>" }))).toEqual([
+			"B.astro:2 b-in",
+		]);
+		expect(sitesOf(keyframesIn({ path: "C.tsx", text: "const css = `@keyframes c-in {}`;" }))).toEqual([
+			"C.tsx:1 c-in",
+		]);
+		expect(
+			sitesOf(
+				keyframesIn({ path: "d.mdx", text: "Prose names `@keyframes d-in`.\n\n<style>{`@keyframes e-in {}`}</style>" }),
+			),
+		).toEqual(["d.mdx:3 e-in"]);
+
+		const called = [
+			...callersIn({ path: "a.module.css", text: ".a {\n\t--a-keyframes: f-in;\n\tanimation: g-in 1s;\n}" }),
+			...callersIn({
+				path: "H.tsx",
+				text: '<p className="animate-[h-in_1s_linear] [animation:i-in_2s]" style={{ animationName: "j-in" }} />',
+			}),
+		].map(({ at, property, name }) => `${at} ${property} ${name}`);
+
+		expect(called).toEqual(
+			expect.arrayContaining([
+				"a.module.css:2 --a-keyframes f-in",
+				"a.module.css:3 animation g-in",
+				"H.tsx:1 animate h-in",
+				"H.tsx:1 animation i-in",
+				"H.tsx:1 animationName j-in",
+			]),
+		);
+	});
+
+	it("reads both packages' source and none of their guides, so a guide that names the keyframe boneyard-js injects at runtime declares nothing", () => {
+		const scanned = new Set(sources.map(({ path }) => path));
+
+		expect(sources.length).toBeGreaterThan(500);
+		expect([...ANIMATION_SHEETS.values()].filter((sheet) => !scanned.has(sheet))).toEqual([]);
+		expect([...scanned].filter((path) => path.endsWith(".md"))).toEqual([]);
+		expect(declared.length).toBeGreaterThan(8);
+		expect(callers.filter(({ path }) => CSS_MODULE.test(path)).length).toBeGreaterThan(0);
+	});
+
+	it("declares every keyframe of either package in its animations stylesheet, never beside the component that runs it", () => {
+		expect(sitesOf(declared.filter(({ path }) => path !== ANIMATION_SHEETS.get(packageOf(path))))).toEqual([]);
+	});
+
+	it("names every keyframe in kebab-case, which a Tailwind arbitrary value spells as written where it reads a snake-case name's underscores as spaces", () => {
+		expect(sitesOf(declared.filter(({ name }) => !KEBAB_CASE.test(name)))).toEqual([]);
+	});
+
+	it("runs every keyframe from somewhere in its own package, so none outlives the rule that used it", () => {
+		const uncalled = declared.filter(
+			(site) => !callers.some(({ name, path }) => name === site.name && packageOf(path) === packageOf(site.path)),
+		);
+
+		expect(sitesOf(uncalled)).toEqual([]);
+	});
+
+	it("names a keyframe in a CSS module only through a custom property, because Turbopack renames every animation name a module spells, declared there or not", () => {
+		const names = new Set(declared.map(({ name }) => name));
+		const direct = callers.filter(
+			({ path, property, name }) => CSS_MODULE.test(path) && DIRECT_PROPERTY.test(property) && names.has(name),
+		);
+
+		expect(sitesOf(direct)).toEqual([]);
 	});
 });
 

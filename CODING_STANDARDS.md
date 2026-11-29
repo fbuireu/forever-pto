@@ -92,6 +92,11 @@ No rule below restates these, and a diff that breaks one fails CI:
   - the shipped stylesheet: built with Tailwind's own compiler and scanner from `index.css`, it scans no test, no
     end-to-end spec and no Markdown (the `@source not` lines `index.css` ends with, since Tailwind scans every file
     under `apps/web` git does not ignore) and emits no palette utility;
+  - the keyframes: every `@keyframes` in either package declared in its animations stylesheet,
+    `apps/web/src/ui/styles/animations/index.css` or `apps/docs/src/styles/animations.css`, and nowhere beside a
+    component, named in kebab-case and run by something in its package, and a CSS module naming one through a custom
+    property, never in its `animation` or `animation-name`, because Turbopack's CSS-modules compiler renames every
+    animation name a module spells, declared there or not, to one no stylesheet declares;
   - the code at large: `Temporal` from `temporal-polyfill`, Stripe.js imported through `@stripe/stripe-js/pure` and
     asked for only inside a function (the bare entry injects the script on import and writes a failed load to the
     console, and a module-scope ask runs outside the effect that answers its failure), no

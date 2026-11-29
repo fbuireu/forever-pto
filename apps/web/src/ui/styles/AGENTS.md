@@ -107,6 +107,11 @@ How a caller names one depends on the file it sits in:
   computed. Declaring the property on the rule that reads it gives the element its own value, so no ancestor's can
   reach it, and the contract suite counts that declaration for the module.
 
+The contract suite holds both packages to this: it fails a keyframe declared anywhere in either package's source but
+its animations stylesheet, one nothing in its package runs, a name that is not kebab-case, and a CSS module whose
+`animation` or `animation-name` names a keyframe directly. It reads source and never a guide, so the
+`@keyframes bs-<uid>` that boneyard-js injects at runtime (see *Gotchas*) is neither in its reach nor under this rule.
+
 ## Design tokens
 
 All tokens live in `global/index.css`, in tiers:
@@ -263,9 +268,9 @@ instead would drop it from `pnpm format:all` and `pnpm lint:all` alike.
 - **`animations/index.css` declares no `shimmer` keyframe, and must not grow one.** Nothing could reach it:
   no rule writes `animation: shimmer`, `theme/index.css` declares no `--animate-*` variable so Tailwind can
   generate no `animate-shimmer` utility, and `boneyard-js` injects its own `@keyframes bs-<uid>` at runtime for
-  `animate: 'shimmer'`, never one called `shimmer`. Every other keyframe in the file has a caller. A keyframe by that
-  name would read like the skeleton animation and not be one, which is exactly what makes the next reader wire a
-  component to it.
+  `animate: 'shimmer'`, never one called `shimmer`. Every other keyframe in the file has a caller, and the contract
+  suite fails one that has none. A keyframe by that name would read like the skeleton animation and not be one,
+  which is exactly what makes the next reader wire a component to it.
 - `--container-8xl` in `theme/index.css` exists for one class, `max-w-8xl` in `planner/page.tsx`.
   Tailwind resolves `max-w-*` from `--max-width-*`, then `--spacing-*`, then `--container-*`, so a
   `--max-width-8xl` beside it would shadow it, and deleting `--container-8xl` would silently drop the class.
@@ -285,7 +290,8 @@ folder, so one that a single component imports fails until it moves beside that 
 the palette module to the tokens, `contrast.test.ts` holds the ink on every brand-filled calendar day, every
 `Banner` wash and every `MetricCard` wash at AA in both themes, and the contract suite (`tests/docs-consistency.test.ts`) holds every other file of `apps/web/src` free of a
 literal colour, a hex, a colour function, a palette class or a `white` or `black`, holds every custom property read
-there to a declaration, and builds the shipped stylesheet to fail on a scanned fixture or a palette utility.
+there to a declaration, holds every keyframe to `animations/index.css`, to a caller and, in a CSS module, to a custom
+property, and builds the shipped stylesheet to fail on a scanned fixture or a palette utility.
 
 Nothing checks that a new `hover:-translate-*` carries `hit-area-stable`, or that the driver.js copy of it
 in `modules/tutorial/driver.css` still matches.

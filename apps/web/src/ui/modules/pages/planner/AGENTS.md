@@ -208,8 +208,9 @@ beside `Legend.tsx`, with a CSS rule that consumes it, not in another component 
 **The items' entrance when the stuck card expands is `legend-item-in`, declared in
 [`animations/index.css`](../../../styles/animations/index.css) with every other keyframe of the app.** A CSS module
 cannot name a global keyframe directly, so `.item` declares `--legend-item-keyframes: legend-item-in` and its
-`animation` reads that property, so renaming the keyframe means renaming that value. The *Keyframes* section of
-[`ui/styles/AGENTS.md`](../../../styles/AGENTS.md) says why.
+`animation` reads that property. Renaming the keyframe means renaming that value, and until then the contract suite
+fails the keyframe as one nothing runs. The *Keyframes* section of [`ui/styles/AGENTS.md`](../../../styles/AGENTS.md)
+says why.
 
 **The sticky container never changes height, which is what stops the Legend flickering at the edge.** The
 compact stuck form is shorter than the open card, and a `bottom: 0` sticky box unsticks once its natural bottom
