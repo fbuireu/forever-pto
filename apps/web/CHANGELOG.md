@@ -1,3 +1,10 @@
+# [forever-pto-web-v1.18.2](https://github.com/fbuireu/forever-pto/compare/web-v1.18.1...web-v1.18.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **deps:** update wrangler, the Cloudflare adapter and mermaid past their security advisories ([#473](https://github.com/fbuireu/forever-pto/issues/473)) ([eedf35b](https://github.com/fbuireu/forever-pto/commit/eedf35bd46aecba0c0e9666c0c5f68685ee6d86e)), closes [#123](https://github.com/fbuireu/forever-pto/issues/123)
+
 # [forever-pto-web-v1.18.1](https://github.com/fbuireu/forever-pto/compare/web-v1.18.0...web-v1.18.1) (2026-11-22)
 
 
