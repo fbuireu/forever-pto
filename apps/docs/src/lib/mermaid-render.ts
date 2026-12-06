@@ -171,16 +171,16 @@ export interface RenderedDiagram {
 }
 
 const QUOTED_LABEL = /"[^"\n]*"/g;
-const LITERAL_ASTERISK = /\*/g;
-const ESCAPED_ASTERISK = "\\*";
+const ESCAPABLE = /[\\*]/g;
+const ESCAPED = /\\([\\*])/g;
 
-const withLiteralAsterisks = (written: string): string =>
-	written.replace(QUOTED_LABEL, (label) => label.replace(LITERAL_ASTERISK, ESCAPED_ASTERISK));
+const withLiteralLabels = (written: string): string =>
+	written.replace(QUOTED_LABEL, (label) => label.replace(ESCAPABLE, "\\$&"));
 
-const withoutEscapes = (svg: string): string => svg.replaceAll(ESCAPED_ASTERISK, "*");
+const withoutEscapes = (svg: string): string => svg.replace(ESCAPED, "$1");
 
 export const renderMermaid = (written: string): Promise<RenderedDiagram> => {
-	const source = withLiteralAsterisks(written);
+	const source = withLiteralLabels(written);
 	const key = createHash("sha1").update(source).digest("hex").slice(0, 12);
 
 	return rendered.getOrInsertComputed(key, async () => {
