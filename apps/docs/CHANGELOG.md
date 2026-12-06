@@ -1,3 +1,10 @@
+# [forever-pto-docs-v1.7.2](https://github.com/fbuireu/forever-pto/compare/docs-v1.7.1...docs-v1.7.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **deps:** update wrangler, the Cloudflare adapter and mermaid past their security advisories ([#473](https://github.com/fbuireu/forever-pto/issues/473)) ([eedf35b](https://github.com/fbuireu/forever-pto/commit/eedf35bd46aecba0c0e9666c0c5f68685ee6d86e)), closes [#123](https://github.com/fbuireu/forever-pto/issues/123)
+
 # [forever-pto-docs-v1.7.1](https://github.com/fbuireu/forever-pto/compare/docs-v1.7.0...docs-v1.7.1) (2026-11-15)
 
 
