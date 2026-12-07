@@ -55,6 +55,6 @@
 		"@types/react-dom": "19.3.0",
 		"mermaid": "12.4.1",
 		"typescript": "6.0.3",
-		"wrangler": "4.170.0"
+		"wrangler": "4.171.0"
 	}
 }
