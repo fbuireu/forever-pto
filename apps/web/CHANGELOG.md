@@ -1,3 +1,10 @@
+# [forever-pto-web-v1.18.3](https://github.com/fbuireu/forever-pto/compare/web-v1.18.2...web-v1.18.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @opennextjs/cloudflare to v1.20.19 ([#472](https://github.com/fbuireu/forever-pto/issues/472)) ([da5f4f6](https://github.com/fbuireu/forever-pto/commit/da5f4f6a9d8b471820e5e2fe3081ee7cf3aef3bc))
+
 # [forever-pto-web-v1.18.2](https://github.com/fbuireu/forever-pto/compare/web-v1.18.1...web-v1.18.2) (2026-12-06)
 
 
