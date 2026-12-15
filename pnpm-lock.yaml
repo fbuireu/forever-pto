@@ -353,7 +353,7 @@ importers:
         version: 1.8.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@hookform/resolvers':
         specifier: 5.9.2
-        version: 5.9.2(@standard-schema/spec@1.1.0)(ajv@8.20.0)(effect@3.22.4)(react-hook-form@7.87.0(react@19.3.1))(zod@4.6.7)
+        version: 5.9.2(@standard-schema/spec@1.1.0)(ajv@8.20.0)(effect@3.22.6)(react-hook-form@7.87.0(react@19.3.1))(zod@4.6.7)
       '@opennextjs/cloudflare':
         specifier: 1.20.20
         version: 1.20.20(diff@9.0.0)(next@16.4.6(@babel/core@7.29.17(supports-color@10.2.2))(@playwright/test@1.63.0)(@types/node@26.2.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(wrangler@4.171.0(@types/node@26.2.0)(vitest@5.1.2))
@@ -391,8 +391,8 @@ importers:
         specifier: 1.8.0
         version: 1.8.0
       effect:
-        specifier: 3.22.4
-        version: 3.22.4
+        specifier: 3.22.6
+        version: 3.22.6
       flag-icons:
         specifier: 7.5.0
         version: 7.5.0
@@ -4608,8 +4608,8 @@ packages:
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
-  effect@3.22.4:
-    resolution: {integrity: sha512-RNshu7AXVxxDh6aS4lothhJ+QoZ4xSykbWNaaVdvDN72RMyVwhCGdALkyl1TbEydgAmRIdD1eTyJqBUGwSBGDA==}
+  effect@3.22.6:
+    resolution: {integrity: sha512-9BPRUonaI5QXfm7Ce64XuNtLGuCnOnc/1WtNohCArIPm2MWI9B4X7H4rbcF1hGxRb7pC0l9+7qoftkOfW0zfeg==}
 
   electron-to-chromium@1.5.497:
     resolution: {integrity: sha512-6AOdatCqk0KqRbYrO2+ZfyE6I4ukT07lGc0uXBPapvIg4vZ00hg+8kdO19nL7PVfS2pQBTb9yzdt1efkz02vvw==}
@@ -9305,14 +9305,14 @@ snapshots:
     dependencies:
       astronomia: 4.3.1
 
-  '@hookform/resolvers@5.9.2(@standard-schema/spec@1.1.0)(ajv@8.20.0)(effect@3.22.4)(react-hook-form@7.87.0(react@19.3.1))(zod@4.6.7)':
+  '@hookform/resolvers@5.9.2(@standard-schema/spec@1.1.0)(ajv@8.20.0)(effect@3.22.6)(react-hook-form@7.87.0(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@standard-schema/utils': 0.3.0
       react-hook-form: 7.87.0(react@19.3.1)
     optionalDependencies:
       '@standard-schema/spec': 1.1.0
       ajv: 8.20.0
-      effect: 3.22.4
+      effect: 3.22.6
       zod: 4.6.7
 
   '@iconify/types@2.0.0': {}
@@ -12100,7 +12100,7 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  effect@3.22.4:
+  effect@3.22.6:
     dependencies:
       '@standard-schema/spec': 1.1.0
       fast-check: 3.23.2
