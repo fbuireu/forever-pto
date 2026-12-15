@@ -1,3 +1,11 @@
+# [forever-pto-web-v1.18.5](https://github.com/fbuireu/forever-pto/compare/web-v1.18.4...web-v1.18.5) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** update dependency effect to v3.22.6 ([#480](https://github.com/fbuireu/forever-pto/issues/480)) ([68c077c](https://github.com/fbuireu/forever-pto/commit/68c077c215fd0ea3d05418f5ce9fdd1a03b877cf))
+* **deps:** update dependency react-email to v6.11.20 ([#481](https://github.com/fbuireu/forever-pto/issues/481)) ([b8e198b](https://github.com/fbuireu/forever-pto/commit/b8e198bd7ed789196e9e45bb99da849b59337ea2))
+
 # [forever-pto-web-v1.18.4](https://github.com/fbuireu/forever-pto/compare/web-v1.18.3...web-v1.18.4) (2026-12-15)
 
 
