@@ -1,3 +1,10 @@
+# [forever-pto-web-v1.18.4](https://github.com/fbuireu/forever-pto/compare/web-v1.18.3...web-v1.18.4) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @react-pdf/renderer to v4.9.2 ([#479](https://github.com/fbuireu/forever-pto/issues/479)) ([d159320](https://github.com/fbuireu/forever-pto/commit/d159320227aadfe167f82f00995f0fe1fa32a204))
+
 # [forever-pto-web-v1.18.3](https://github.com/fbuireu/forever-pto/compare/web-v1.18.2...web-v1.18.3) (2026-12-08)
 
 
