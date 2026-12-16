@@ -1,3 +1,10 @@
+# [forever-pto-web-v1.18.6](https://github.com/fbuireu/forever-pto/compare/web-v1.18.5...web-v1.18.6) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** update dependency temporal-polyfill to v1.0.9 ([#482](https://github.com/fbuireu/forever-pto/issues/482)) ([72ceeb1](https://github.com/fbuireu/forever-pto/commit/72ceeb136ca6e4e87f108ef7392dc5394b539e03))
+
 # [forever-pto-web-v1.18.5](https://github.com/fbuireu/forever-pto/compare/web-v1.18.4...web-v1.18.5) (2026-12-15)
 
 
