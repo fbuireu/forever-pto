@@ -77,8 +77,13 @@ beforeEach(() => {
 });
 
 describe("global-not-found", () => {
-	it("draws under the notch and the home indicator, with the width and scale Next sets by default", () => {
-		expect(viewport).toEqual({ width: "device-width", initialScale: 1, viewportFit: "cover" });
+	it("draws under the notch and the home indicator and makes room for the keyboard, with the width and scale Next sets by default", () => {
+		expect(viewport).toEqual({
+			width: "device-width",
+			initialScale: 1,
+			viewportFit: "cover",
+			interactiveWidget: "resizes-content",
+		});
 	});
 
 	it("renders its own document, because no layout runs above it", async () => {

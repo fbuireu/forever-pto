@@ -16,7 +16,12 @@ import { DOCUMENT_BODY_CLASS } from "./fonts";
 
 const DEFAULT_LOCALE = routing.defaultLocale;
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = {
+	width: "device-width",
+	initialScale: 1,
+	viewportFit: "cover",
+	interactiveWidget: "resizes-content",
+};
 
 export const generateMetadata = (): Promise<Metadata> => notFoundTitle(DEFAULT_LOCALE);
 

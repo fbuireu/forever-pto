@@ -28,7 +28,12 @@ export function generateStaticParams(): { locale: LocaleCode }[] {
 
 export const dynamicParams = false;
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = {
+	width: "device-width",
+	initialScale: 1,
+	viewportFit: "cover",
+	interactiveWidget: "resizes-content",
+};
 
 const Layout = async ({ children, params }: Readonly<LayoutProps>) => {
 	const locale = resolveLocale((await params).locale);

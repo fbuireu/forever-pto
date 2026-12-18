@@ -492,7 +492,9 @@ the other way out). [`api/health/route.test.ts`](./api/health/route.test.ts) run
 - **The root layout and the 404 document opt into `viewport-fit=cover`, and each element pinned to an edge pays for it.**
   `[locale]/layout.tsx` and `global-not-found.tsx`, the two files that render `<html>` through a layout or a
   convention Next reads a `viewport` from, export `viewport: { width: "device-width", initialScale: 1, viewportFit:
-  "cover" }`; Next's own default is the first two, and the export replaces it, so they are spelled out. A page drawn
+  "cover", interactiveWidget: "resizes-content" }`; Next's own default is the first two, and the export replaces it, so
+  they are spelled out. `interactiveWidget: "resizes-content"` shrinks the layout viewport with the on-screen keyboard,
+  so the page, the planner's bottom drawer included, is laid out in the room above the keyboard rather than under it. A page drawn
   under the notch with no inset on its pinned elements puts text beneath it, so a new `fixed` or `sticky` element, or
   a full-width band, takes `env(safe-area-inset-...)` as the sidebar, drawer, toaster and banner do (see
   [`../ui/modules/AGENTS.md`](../ui/modules/AGENTS.md)). `layout.test.tsx` and `global-not-found.test.tsx` pin the export.

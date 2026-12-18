@@ -58,6 +58,10 @@ describe("[locale]/layout", () => {
 			expect(viewport.viewportFit).toBe("cover");
 		});
 
+		it("shrinks the layout with the on-screen keyboard, so what is pinned to the bottom stays above it", () => {
+			expect(viewport.interactiveWidget).toBe("resizes-content");
+		});
+
 		it("keeps the width and the scale Next sets by default", () => {
 			expect(viewport).toMatchObject({ width: "device-width", initialScale: 1 });
 		});
