@@ -33,6 +33,13 @@ export default defineConfig({
 			head: [
 				{
 					tag: "meta",
+					attrs: {
+						name: "viewport",
+						content: "width=device-width, initial-scale=1, interactive-widget=resizes-content",
+					},
+				},
+				{
+					tag: "meta",
 					attrs: { property: "og:image", content: "https://docs.forever-pto.com/og.png" },
 				},
 				{
