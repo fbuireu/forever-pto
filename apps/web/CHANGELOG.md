@@ -1,3 +1,10 @@
+# [forever-pto-web-v1.19.0](https://github.com/fbuireu/forever-pto/compare/web-v1.18.6...web-v1.19.0) (2026-12-18)
+
+
+### Features
+
+* **web:** lay the page out above the on-screen keyboard ([9558328](https://github.com/fbuireu/forever-pto/commit/9558328d23459a494308b1d13e73b46f51e2013a))
+
 # [forever-pto-web-v1.18.6](https://github.com/fbuireu/forever-pto/compare/web-v1.18.5...web-v1.18.6) (2026-12-16)
 
 
