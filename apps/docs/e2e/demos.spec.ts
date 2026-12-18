@@ -6,6 +6,7 @@ const DIST = join(import.meta.dirname, "..", "dist");
 const DEPLOYED = Boolean(process.env.BASE_URL);
 
 const DEMO_ATTRIBUTE = /<[^>]*\sdata-demo[=\s>]/;
+const UNKNOWN_VIEWPORT_KEY = 'Viewport argument key "interactive-widget" not recognized and ignored.';
 
 const pages = (dir: string): string[] =>
 	readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -36,7 +37,9 @@ for (const path of demoPages) {
 		const failures: string[] = [];
 		page.on("pageerror", (error) => failures.push(`pageerror: ${error.message}`));
 		page.on("console", (message) => {
-			if (message.type() === "error") failures.push(`console.error: ${message.text()}`);
+			if (message.type() === "error" && message.text() !== UNKNOWN_VIEWPORT_KEY) {
+				failures.push(`console.error: ${message.text()}`);
+			}
 		});
 
 		const response = await page.goto(path);
