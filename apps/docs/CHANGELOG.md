@@ -1,3 +1,10 @@
+# [forever-pto-docs-v1.8.0](https://github.com/fbuireu/forever-pto/compare/docs-v1.7.2...docs-v1.8.0) (2026-12-18)
+
+
+### Features
+
+* **docs:** lay the docs site out above the on-screen keyboard ([6f66eb2](https://github.com/fbuireu/forever-pto/commit/6f66eb225ab088b127492ba9da03c4f302964637))
+
 # [forever-pto-docs-v1.7.2](https://github.com/fbuireu/forever-pto/compare/docs-v1.7.1...docs-v1.7.2) (2026-12-06)
 
 
