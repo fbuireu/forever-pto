@@ -79,7 +79,8 @@ pnpm verify:changed     # what pre-push runs
 
 - Conventional commits (commitlint + husky); semantic-release owns versioning. Commits and pull requests carry the
   author's name alone: no `Co-Authored-By` or `Claude-Session` trailer, and no "Generated with Claude Code" line in a
-  pull request body, which the squash merge copies into `main`.
+  pull request body, which the squash merge copies into `main`. commitlint's `no-ai-attribution` rule refuses such a
+  commit message in `commit-msg`; nothing checks a pull request body.
 - One package per pull request. A release is attributed to a package by the paths the squashed commit touches, so a
   pull request spanning both packages lands in both changelogs.
 - No comments in hand-written source, doc comments included: the reason for a line goes in the commit message, the
