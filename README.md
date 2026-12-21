@@ -139,7 +139,7 @@ Every secret and variable CI reads, with where it lives and what breaks without 
 
 | Document | What it answers |
 | --- | --- |
-| [`AGENTS.md`](AGENTS.md) | How the repository is put together, and what a change has to carry. Start here |
+| [`AGENTS.md`](AGENTS.md) | What the code does not show: commands, conventions, couplings and gotchas, and what a change has to carry. Start here |
 | [The wiki's architecture overview](https://docs.forever-pto.com/architecture/overview/) | How the app is layered, measured from the imports, and where each request goes; there is no `ARCHITECTURE.md` |
 | [The CI/CD guide](https://docs.forever-pto.com/infra/workflows/) | Every workflow, deploy, check and release, the secrets matrix and the rulesets |
 | [`CODING_STANDARDS.md`](CODING_STANDARDS.md) | How code here is written: the rules a review holds a diff to |
@@ -155,7 +155,7 @@ absent on purpose. Which practices are taken, which are taken in part and which 
 for each and worked examples from this tree, is
 [ADR 0014](docs/adr/0014-ddd-where-it-pays.md). Read it before proposing that anything here be "finished".
 
-Selected folders under [`apps/web/src/`](./apps/web/src) carry their own `AGENTS.md` with the detail for that folder: the layer roots plus their sub-folders, all listed in [`apps/web/AGENTS.md`](apps/web/AGENTS.md).
+Selected folders under [`apps/web/src/`](./apps/web/src) carry their own `AGENTS.md` with the couplings and gotchas for that folder that its code does not show.
 [`tests/docs-consistency.test.ts`](tests/docs-consistency.test.ts) runs with the unit suite and fails the build
 when the docs and the code disagree.
 

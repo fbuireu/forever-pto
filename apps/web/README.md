@@ -60,7 +60,7 @@ e2e/                  Playwright specs
 ```
 
 Folders under `src/` carry their own `AGENTS.md`. They are the detail; start from
-[`AGENTS.md`](./AGENTS.md), which indexes them and states the rules for changing anything here.
+[`AGENTS.md`](./AGENTS.md), which states the rules for changing anything here.
 
 ## Testing
 

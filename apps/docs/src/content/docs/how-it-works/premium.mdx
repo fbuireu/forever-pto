@@ -129,7 +129,7 @@ So the database converges even if the original request died after charging. What
 | 400 `WEBHOOK_MISCONFIGURED` | `STRIPE_WEBHOOK_SECRET` is not set on the Worker; logged at error level, since redelivery cannot succeed, and Stripe marks the endpoint failing |
 | 500 `WEBHOOK_PROCESSING_FAILED` | Anything else, a Turso failure included; Stripe delivers again later |
 
-The mapping lives in the route and in `apps/web/src/infrastructure/api/AGENTS.md`.
+The mapping lives in the route and in `apps/web/src/infrastructure/api/errors.ts`.
 
 ## The session: `premium-token` cookie
 

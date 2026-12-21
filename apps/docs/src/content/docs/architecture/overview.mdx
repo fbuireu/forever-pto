@@ -97,7 +97,7 @@ Two facts no import arrow carries: stores in `apps/web/src/application/stores/` 
 
 ## An AGENTS.md per folder
 
-Every significant folder carries its own `AGENTS.md`: the folder's map, the couplings a change there has to carry, its runtime gotchas and its guardrails. Read it before touching the folder; examples are `apps/web/src/domain/AGENTS.md` (the two contexts and their imports), `apps/web/src/infrastructure/clients/AGENTS.md` (the Effect client pattern) and `apps/web/src/application/stores/AGENTS.md` (the stores and what each persists). `GLOSSARY.md` is a different document and exists only at the repo root; a nested one is forbidden because the name would be ambiguous.
+Every significant folder carries its own `AGENTS.md`: the couplings a change there has to carry, its runtime gotchas and its guardrails, and nothing a reader learns by opening the files. Read it before touching the folder; examples are `apps/web/src/domain/AGENTS.md` (what the calendar may import and why), `apps/web/src/infrastructure/clients/AGENTS.md` (what each Effect client must not do at construction) and `apps/web/src/application/stores/AGENTS.md` (what each store leaves out of storage, and why). `GLOSSARY.md` is a different document and exists only at the repo root; a nested one is forbidden because the name would be ambiguous.
 
 ## Path aliases
 

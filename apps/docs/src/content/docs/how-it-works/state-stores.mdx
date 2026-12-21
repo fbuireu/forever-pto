@@ -5,7 +5,7 @@ sidebar:
   order: 6
 ---
 
-All client state lives in Zustand stores under `apps/web/src/application/stores/`. Four are created as `create()(devtools(persist(...)))` with a versioned storage name, and three of those persist data: `filters`, `holidays` and `premium`. `location` goes through `persist` only to clear what older versions stored, and persists an empty object; the `ui` store is devtools-only. The stores load `getHolidays`, `getRegions` and `runPlanningPipeline` through dynamic imports, so none of them is in the first load. The folder's map and gotchas are in `apps/web/src/application/stores/AGENTS.md`, and the rules a store follows (`A8` to `A10`, `A12`, `A16` to `A18`) in [`CODING_STANDARDS.md`](https://github.com/fbuireu/forever-pto/blob/main/CODING_STANDARDS.md).
+All client state lives in Zustand stores under `apps/web/src/application/stores/`. Four are created as `create()(devtools(persist(...)))` with a versioned storage name, and three of those persist data: `filters`, `holidays` and `premium`. `location` goes through `persist` only to clear what older versions stored, and persists an empty object; the `ui` store is devtools-only. The stores load `getHolidays`, `getRegions` and `runPlanningPipeline` through dynamic imports, so none of them is in the first load. The folder's gotchas are in `apps/web/src/application/stores/AGENTS.md`, and the rules a store follows (`A8` to `A10`, `A12`, `A16` to `A18`) in [`CODING_STANDARDS.md`](https://github.com/fbuireu/forever-pto/blob/main/CODING_STANDARDS.md).
 ```mermaid
 ---
 config:

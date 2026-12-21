@@ -883,7 +883,6 @@ describe("every wrangler environment carries the whole binding set", () => {
 
 describe("folder guides exist where they are promised", () => {
 	const nestedGuides = markdownFiles.filter((path) => path !== "AGENTS.md" && path.endsWith("AGENTS.md"));
-	const webSrcGuides = nestedGuides.filter((path) => path.startsWith(`${WEB}/src/`));
 
 	it.each(LAYER_ROOTS)("%s has an AGENTS.md", (layer) => {
 		expect(existsSync(join(ROOT, layer, "AGENTS.md"))).toBe(true);
@@ -895,12 +894,6 @@ describe("folder guides exist where they are promised", () => {
 
 	it("lists every package guide in the root AGENTS.md", () => {
 		expect(PACKAGE_GUIDES.filter((guide) => !rootGuide.includes(`./${guide}`))).toEqual([]);
-	});
-
-	it("lists every web source guide in the apps/web AGENTS.md table", () => {
-		expect(webSrcGuides.length).toBeGreaterThan(LAYER_ROOTS.length);
-		const missing = webSrcGuides.filter((path) => !webGuide.includes(`./${path.slice(`${WEB}/`.length)}`));
-		expect(missing).toEqual([]);
 	});
 
 	it("titles every nested guide with its own folder path, then a body", () => {
@@ -5381,17 +5374,11 @@ describe("the guides describe the project as it is configured", () => {
 	});
 
 	it.each(workflowFiles.map((file) => file.slice(WORKFLOW_DIR.length + 1)))(
-		"%s is documented in both places that claim to list every workflow",
+		"%s is documented on the workflows page, the one place that lists every workflow",
 		(name) => {
-			const rootGuide = read("AGENTS.md");
 			const wiki = read(`${DOCS}/src/content/docs/infra/workflows.mdx`);
 
-			const linked = new RegExp(String.raw`\]\([^)]*\.github/workflows/${RegExp.escape(name)}\)`);
-
-			expect({ rootGuide: linked.test(rootGuide), wiki: wiki.includes(`## \`${name}\``) }).toEqual({
-				rootGuide: true,
-				wiki: true,
-			});
+			expect(wiki.includes(`## \`${name}\``)).toBe(true);
 		},
 	);
 
@@ -5581,11 +5568,6 @@ describe("the guides describe the project as it is configured", () => {
 
 		expect(cited.length).toBeGreaterThan(0);
 		expect(unknown).toEqual([]);
-	});
-
-	it("documents every path alias the web tsconfig declares", () => {
-		expect(Object.keys(webTsconfigPaths).length).toBeGreaterThan(0);
-		expect(Object.keys(webTsconfigPaths).filter((alias) => !documentedAliases.has(alias))).toEqual([]);
 	});
 
 	it("documents no path alias the web tsconfig does not declare", () => {

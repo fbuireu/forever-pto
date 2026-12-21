@@ -5,7 +5,8 @@ one fact that shapes everything else is that **the whole planner runs in the bro
 payment and contact records and nothing else. Read this before your first pull request; it will save you a
 rejected commit.
 
-If you want the shape of the codebase, that is [AGENTS.md](../AGENTS.md) and the package guides it links.
+If you want what the code does not tell you (its couplings, its gotchas and what a change has to carry), that is
+[AGENTS.md](../AGENTS.md) and the package guides it links.
 If you want how code here is written, and what a review holds a diff to, that is
 [CODING_STANDARDS.md](../CODING_STANDARDS.md). If you want the vocabulary, that is [GLOSSARY.md](../GLOSSARY.md).
 If you want the *why*, that is [docs/adr/](../docs/adr).

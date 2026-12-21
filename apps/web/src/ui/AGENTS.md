@@ -1,171 +1,62 @@
 # apps/web/src/ui
 
-## Purpose
+The planner runs in the browser ([ADR 0001](../../../../docs/adr/0001-planner-runs-in-the-browser.md)), so most of
+the running code is in this layer, but none of the planning logic is.
 
-Everything the user sees, plus the browser plumbing that feeds it: components, hooks, message bundles, styles and the adapters that call this app's own endpoints. Because the planner runs in the browser ([ADR 0001](../../../../docs/adr/0001-planner-runs-in-the-browser.md)), most of the running code lives here, but none of the planning logic does. This layer renders state; the Zustand stores under `@application/stores/*` hold it and the engine under `@domain/calendar/` computes it.
+## Checkout
 
-## Subdirectories
+- A confirmation with no `PaymentIntent` is a redirect hand-off, not a failure: Stripe has sent the payer to the
+  issuer, and `GET /api/payment/activate` activates the session when they return
+  ([`../app/AGENTS.md`](../app/AGENTS.md), *Premium session*). `CheckoutForm.tsx` points `return_url` at that route;
+  pointed at the confirmation page instead, it would tell a redirect payer Premium is active without activating it.
+- Once `confirmPayment` has an intent back the card is charged, so a failure in the activation that follows is a
+  post-charge failure and must not show the `internal_error` copy, which says the card was not charged. That is why
+  `ConfirmPaymentResult` has `REFUSED_BEFORE_CHARGE` and `FAILED_AFTER_CHARGE` as separate cases. An activation body
+  that does not name who is Premium is a post-charge failure too.
+- A promo failure becomes a `PromoCodeError` only when its code is a known one; an unknown code stays a plain
+  `PaymentError`, so `Donate.tsx` shows the generic copy rather than a promo title with no description.
+- `adapters/session/checkSession.ts` answers `null` only for the route's own no-session body and throws for any other
+  shape, because the premium store clears Premium on `null` and keeps it on a throw
+  ([`../application/stores/AGENTS.md`](../application/stores/AGENTS.md)). It reaches its schemas through `import()`
+  because it is in every page's first-load chunk and zod is not.
+- `CalendarExport.tsx` imports the PDF export inside its click handler and never imports `effect`: a static import
+  would put about 84 KB of Effect runtime into the planner's first load for one button. Its test reads the source.
 
-| Directory | Role |
-| --- | --- |
-| `adapters/` | Where the layer's network I/O belongs, though not the only place it happens; [`modules/shared/WebMCP.tsx`](./modules/shared/WebMCP.tsx) fetches `/api/health` and [`modules/shared/contact/ContactModal.tsx`](./modules/shared/contact/ContactModal.tsx) invokes a server action directly: `payments/checkout.ts` (payment intent creation via the `@infrastructure/actions/payment` server action, Stripe confirmation, session activation), `session/checkSession.ts` (`/api/check-session` lookups) and [`navigation/staleDeployment.ts`](./adapters/navigation/staleDeployment.ts) (`recoverFromStaleDeployment`, which reloads the page when the server refuses a Server Action from an older build; both callers of a Server Action, `Donate.tsx` and `ContactModal.tsx`, hand it their failure before reporting one) |
-| `assets/` | Brand SVGs as plain data: [`icons/types.ts`](./assets/icons/types.ts) defines `SvgIcon`; no React. Aliased `@assets/*`, excluded from the test run and from coverage |
-| `hooks/` | Cross-module React hooks. Some carry real coupling: [`useCalculationsWorker.ts`](./hooks/useCalculationsWorker.ts) owns the Web Worker request lifecycle, [`useStoresReady.ts`](./hooks/useStoresReady.ts) gates rendering on store rehydration, and [`usePlanReadout.ts`](./hooks/usePlanReadout.ts) owns the applied plan, what it has spent and the freeze that keeps the readouts of one number in agreement; its `usePlacedPlan` is the plan and its placed days alone, with no subscription to `isCalculating`, for the Summary and the calendar export. [`useHasOpened.ts`](./hooks/useHasOpened.ts) turns an `open` flag into "has ever been open", which gates a modal's mount. [`useCurrentYear.ts`](./hooks/useCurrentYear.ts) answers the year the server rendered with on the first pass and the visitor's after mount, for the footer's copyright, the sidebar's year list and the quick start. [`useHasStoredPlan.ts`](./hooks/useHasStoredPlan.ts) answers whether a stored plan exists without rehydrating it, for the quick start's resume label; [`usePremiumGate.ts`](./hooks/usePremiumGate.ts) answers whether a Premium feature is locked and opens the Premium modal for it, for `PremiumFeature` and for a control that cannot be wrapped, the Custom Holidays tab; [`useLanguageSwitch.ts`](./hooks/useLanguageSwitch.ts) backs both language switchers; [`useTutorial.tsx`](./hooks/useTutorial.tsx) drives the driver.js tour (see *Gotchas*). The rest are generic ([`useDebounce.ts`](./hooks/useDebounce.ts), [`useMobile.ts`](./hooks/useMobile.ts), [`useAutoHeight.tsx`](./hooks/useAutoHeight.tsx), [`useControlledState.tsx`](./hooks/useControlledState.tsx), [`useIsInView.tsx`](./hooks/useIsInView.tsx), [`useLanguages.ts`](./hooks/useLanguages.ts)) |
-| `i18n/` | The message bundles and nothing else; routing and locale detection are in `@infrastructure/i18n`. Aliased `@i18n/*`. See [`i18n/AGENTS.md`](./i18n/AGENTS.md) |
-| `modules/` | Every component. `core/` is the design system ([`modules/core/AGENTS.md`](./modules/core/AGENTS.md)); `pages/` holds one folder per screen ([`modules/pages/planner/AGENTS.md`](./modules/pages/planner/AGENTS.md)); then `sidebar/`, `shared/`, `premium/`, `providers/`, `layout/`, `export/` (the react-pdf [`HolidayDocument.tsx`](./modules/export/HolidayDocument.tsx)), `stores/` ([`StoresInitializer.tsx`](./modules/stores/StoresInitializer.tsx)), `tracking/` (the consent-gated script mounts), `tutorial/` ([`DriverStyles.tsx`](./modules/tutorial/DriverStyles.tsx)), and `bones/`, skeletons generated by `boneyard-js`, whose [`registry.ts`](./modules/bones/registry.ts) is regenerated, not edited |
-| `styles/` | The cross-cutting CSS: Tailwind entry point [`styles/index.css`](./styles/index.css), which declares the cascade layer order and imports the partials. The tour's stylesheet, [`modules/tutorial/driver.css`](./modules/tutorial/driver.css), sits beside `DriverStyles.tsx`, which pulls it in on demand, and [`styles/palette.ts`](./styles/palette.ts), the colours a consumer that cannot read a custom property takes by value. Aliased `@styles/*`. See [`styles/AGENTS.md`](./styles/AGENTS.md) |
-| `utils/` | Helpers for both sides: [`cn.ts`](./utils/cn.ts), [`cookie.ts`](./utils/cookie.ts), [`currencies.ts`](./utils/currencies.ts) (the EUR constants, the memoised `Intl.NumberFormat` cache behind `amountFormatter`, and `useCurrencyFormatter` for a charge amount), [`context.tsx`](./utils/context.tsx) (`getStrictContext`), [`getCurrentYear.ts`](./utils/getCurrentYear.ts) (an async server helper, evaluated when the page is prerendered, whose year reaches the client as `serverYear`), [`getLastUpdatedDate.ts`](./utils/getLastUpdatedDate.ts) (each legal page's own date, a `Record` over the four pages keyed by the page's message namespace, so a page whose text changes moves its date alone), [`sidebarCookie.ts`](./utils/sidebarCookie.ts) (the sidebar cookie's name and life and nothing else, so the consent catalogue in `modules/shared/cookie-consent/config/config.ts` lists the cookie without loading `Sidebar.tsx` and Motion; the sidebar writes by it), [`userCountry.ts`](./utils/userCountry.ts) (`getUserCountryFromCookie`, the browser's reader of the `user-country` cookie the edge sets, shared by `StoresInitializer` and the homepage quick start). The cookie's name is declared once, as `USER_COUNTRY_COOKIE` in `@infrastructure/proxy/cookie`, which the edge writes by; this reader and the cookie table in `modules/shared/cookie-consent/config/config.ts` import it |
+## Rendering
 
-## Across the layer
+- `StoresInitializer.tsx` and `BetterStackTracking.tsx` opt out of the server render with `use(browser())`, and the
+  `<Suspense fallback={null}>` above each is required: a component that suspends with no boundary takes the server
+  render down.
+- `useMobile.ts` keeps its `useSyncExternalStore` server snapshot on purpose. `Sidebar.tsx` reads it, so suspending
+  on it would empty the whole planner shell out of the server HTML to decide a breakpoint; the `false` snapshot
+  costs one hydration correction below `lg`.
+- `utils/currencies.ts` cannot declare `'use client'`: `Pricing.tsx` and the terms-of-service page are server
+  components that call `amountFormatter`. A whole-euro choice reads `€10` and an amount about to be taken reads
+  `€10.00`; no message carries the symbol, and `currencies.test.ts` walks every bundle for it.
 
-**A confirmation without a PaymentIntent is a redirect hand-off, not a failure.** [`adapters/payments/checkout.ts`](./adapters/payments/checkout.ts) confirms with `redirect: 'if_required'`, and Stripe then resolves with no `paymentIntent` when it sent the user off to the issuer instead. The adapter logs a warning and answers `HANDED_OFF_TO_ISSUER`, its own case, neither success nor failure, so no caller has to decide what an empty error string meant: the session is activated by the `api/payment/activate` route Stripe returns to, which sets the cookie and then redirects to `payment/confirmation`. Treating that branch as an error, or activating Premium from it, breaks the redirect flow. [`modules/premium/CheckoutForm.tsx`](./modules/premium/CheckoutForm.tsx) is what points `return_url` at that route; pointed at the confirmation page instead, it would tell a redirect payer Premium is active without activating it. See [`../app/AGENTS.md`](../app/AGENTS.md) under *The redirect hand-off*.
+## Hooks
 
-**A failed confirmation is not always a failed payment, and the copy must not say it is.** Once
-`confirmPayment` has a `PaymentIntent` back from Stripe the card is charged, so a failure after that point,
-the `POST /api/check-session` activation, is a *post-charge* failure. Getting that wrong shows a payer whose
-card was just charged the `internal_error` copy, which reads "Your card has not been charged."
-
-**That distinction is a case in the result, not a flag on it.** `confirmPayment` answers a
-`ConfirmPaymentResult`: `SUCCEEDED` carries the session data, `REFUSED_BEFORE_CHARGE` and
-`FAILED_AFTER_CHARGE` carry the message, and `HANDED_OFF_TO_ISSUER` carries nothing because the browser has
-already navigated away. `CheckoutForm.tsx` switches on `outcome` with a `satisfies never` default, so a fifth
-outcome fails to compile there until it has a case.
-
-**The activation's answer is checked, and a body that does not say who is Premium is a post-charge failure.**
-After the charge, the `POST /api/check-session` body is `unknown` until `premiumSessionSchema` from
-[`@application/dto/premium/schema`](../application/dto/premium/schema.ts) validates it: a non-empty `premiumKey`
-and a string `email`. Anything else is logged at error with the PaymentIntent id and answers
-`FAILED_AFTER_CHARGE` with an empty message, the same outcome and copy as a non-ok status, because the card is
-charged and nothing was activated. On a non-ok status the body is read for a reason only when
-`activationFailureSchema` accepts it; a body of any other shape yields no reason rather than a failure of its own,
-so the outcome is never harder than the status already made it. A promo failure from `createPaymentAction` becomes
-a `PromoCodeError` only when `promoCodeErrorCodeSchema` (in `application/dto/payment/schema.ts`, a `z.enum` over
-`PromoCodeErrors`) accepts its code; an unknown code is
-a plain `PaymentError` carrying the string, so `Donate.tsx` shows the generic copy instead of the promo title
-with no description.
-
-**`adapters/session/checkSession.ts` validates both halves of the route and reads a *no* differently for each.**
-`verifyPremiumEmail` answers `null` for a body without a non-empty string `premiumKey`, which is what a non-ok
-status already answers, and the store reads `null` as "not verified" without touching what it holds.
-`getExistingSession` returns the session for `premiumSessionSchema`, `null` only for the route's own
-no-session body (`noPremiumSessionSchema`: `premiumKey` null or absent), and **throws** for anything else,
-because the store clears Premium on `null` and keeps it on a throw;
-[`../application/stores/AGENTS.md`](../application/stores/AGENTS.md) has why that distinction exists. The
-schemas are reached through `import()`, not a static import: this file is in every page's first-load chunk and zod
-is not; [`../application/dto/AGENTS.md`](../application/dto/AGENTS.md) has the measurement, and
-[`adapters/session/checkSession.test.ts`](./adapters/session/checkSession.test.ts) reads the source to keep it so.
-
-**The BetterStack logging client is reached through a dynamic `import()`.** No file in this layer writes that
-import out: `logClient` and `logClientError` in `@application/shared/utils/clientLog` hold it, and
-[`clientLog.test.ts`](../application/shared/utils/clientLog.test.ts) asserts by reading its own source that it
-stays dynamic.
-
-Logging stays fire-and-forget (nothing awaits the import), so a component never renders later because of a log. The [`tracking.ts`](../infrastructure/clients/logging/better-stack/tracking.ts) helper is a different thing: it pushes product events at the `window.betterstack` snippet and is safe to import statically. The Zustand stores under `@application/stores/*` reach the same helper; see [`../application/stores/AGENTS.md`](../application/stores/AGENTS.md). The static importers of the logger are the lookups under `@infrastructure/services/*` (`getCountries`, `getHolidays`, `getRegions`, `location/utils/strategies`) and the Effect service tag in [`logging/service.ts`](../infrastructure/logging/service.ts). `getHolidays` and `getRegions` run in the browser, and the stores reach both through a dynamic `import()` so the holiday dataset loads when it is first needed rather than with the planner.
-
-**Effect reaches three browser files, two of them in this layer.** `adapters/payments/checkout.ts` orchestrates the fallible Stripe and session calls, and [`modules/export/exportPdf.tsx`](./modules/export/exportPdf.tsx) uses a scoped acquire/release so the PDF's object URL is revoked whatever happens. [`modules/sidebar/components/CalendarExport.tsx`](./modules/sidebar/components/CalendarExport.tsx) imports that module inside its click handler and never imports `effect` itself: a static import would put the Effect runtime, about 84 KB compressed, into the planner's first load for one button, and [`CalendarExport.test.tsx`](./modules/sidebar/components/CalendarExport.test.tsx) reads the source to keep it out. The third is outside this layer but runs here: [`getHolidays.ts`](../infrastructure/services/holidays/getHolidays.ts) wraps a throwing synchronous call. All are deliberate exceptions to "Effect is server-side only", and [ADR 0002](../../../../docs/adr/0002-effect-for-external-service-boundaries.md) keeps the exact list.
-
-**[`StoresInitializer.tsx`](./modules/stores/StoresInitializer.tsx) and [`modules/tracking/BetterStackTracking.tsx`](./modules/tracking/BetterStackTracking.tsx) opt out of the server render with `use(browser())`**, `browser()` from `react-dom`, which suspends on the server and resolves on the client. Both are rendered inside a `<Suspense fallback={null}>` in the layout above them, which is not optional: a component that suspends with no boundary above it takes the server render down with it.
-
-**`useMobile.ts` is the deliberate refusal.** It is the exact `useSyncExternalStore` server-snapshot shape React's own notes offer `use(browser())` as the replacement for, and taking that offer here would be a downgrade: `useIsMobile` is read by [`Sidebar.tsx`](./modules/core/animate/base/Sidebar.tsx), so suspending on it empties the whole planner shell out of the server HTML to decide a breakpoint. The fixed `false` server snapshot renders the desktop layout and hydration corrects a viewport narrower than `lg`, a phone or a tablet, which costs one client-side correction and keeps the shell in the HTML. Leave it.
-
-**Server components live here too.** Around a third of the components have no `'use client'`. [`Countries.tsx`](./modules/sidebar/components/Countries.tsx) is a server component that reads the Country list on the server and hands it to a dynamically imported client child; [`JsonLd.tsx`](./modules/shared/seo/JsonLd.tsx) reads public env.
-
-**One module outside this layer imports from `@ui`**, which inverts the dependency: [`application/stores/premium.ts`](../application/stores/premium.ts) uses [`adapters/session/checkSession.ts`](./adapters/session/checkSession.ts), so moving that file moves the store's import. [`infrastructure/clients/tutorial/driver/client.tsx`](../infrastructure/clients/tutorial/driver/client.tsx) takes the popover's close icon as a `closeIcon` option, and `hooks/useTutorial.tsx` builds the element and passes it to `start()`, so the driver side imports no component.
-
-[`tests/docs-consistency.test.ts`](../../../../tests/docs-consistency.test.ts) counts every cross-layer import against the table on the wiki's architecture overview and refuses any import from `infrastructure` into this layer beyond the two readers of the locale bundles.
-
-## Gotchas
-
-**`hooks/useCalculationsWorker.ts` caps the auto-suggested count only to protect Removed Days.** It compares the budget of the last completed run with the one being requested: an unchanged
-budget caps the request at the number of Suggested Days still active (`measureBudget`'s `suggested`), so the
-user's Removed Days survive the recalculation; a changed budget sends no cap at all, because the user asked for the full new allowance. A cap
-of nought is dropped rather than sent: it is what an emptied selection produces, and honouring it would
-store another empty plan and re-derive nought on every later run.
-
-**With no Removed Days there is nothing to protect, so no cap is sent.** That is not an optimisation: after
-applying an Alternative the store holds it as `currentSelection` with `removedSuggestedDays` cleared, and the
-re-plan that follows would otherwise be capped at that Alternative's own day count. An Alternative that
-placed fewer days than the budget would then be re-planned smaller than the one the user previewed, and could
-never grow back: the cap ratchets downwards on every later run.
-
-**The same hook reads the hand-edited days non-reactively, and that is what keeps a manual edit from
-re-planning the year.** `manualDays`, `removedSuggestedDays` and `currentSelection` all come out
-of `useHolidaysStore.getState()` inside `triggerCalculation`, never through the `useShallow` selector. They
-are inputs to the *next* run, not reasons to start one. [`CalendarList.tsx`](./modules/pages/planner/CalendarList.tsx) lists `triggerCalculation` in its
-effect's dependencies, so every field of that selector (the two setters, `holidays` and `maxAlternatives`) is
-a re-plan trigger by construction: a hand-edited day there would re-run the engine on every click and move
-the Suggested Days out from under the user. The store agrees: `toggleDaySelection` recomputes the metrics
-itself and never touches `holidays`. The effect's own inputs are listed in
-[`modules/pages/planner/AGENTS.md`](./modules/pages/planner/AGENTS.md).
-
-**Its unmount cleanup clears `isCalculating` before it terminates the Worker.** Terminating drops the pending
-`onmessage`/`onerror` that would have cleared the flag, and the holidays store is module-global, so the next
-mount would find the whole calendar frozen mid-calculation.
-
-**`utils/currencies.ts` exports `amountFormatter` over one `Intl.NumberFormat` cache keyed on locale,
-`useCurrencyFormatter`, and the two currency constants, and nothing else.** `amountFormatter` pins zero
-fraction digits for a whole-euro choice (the donation presets read `€10`), and `useCurrencyFormatter` wraps
-next-intl's `useFormatter()` with two for an amount about to be taken (the checkout total reads `€10.00`, and the
-promo toast in [`modules/shared/donate/Donate.tsx`](./modules/shared/donate/Donate.tsx) goes through it too). The
-currency is `DEFAULT_CURRENCY`, not a value from a store. No message carries the symbol;
-[`utils/currencies.test.ts`](./utils/currencies.test.ts) pins the position and separator in en, de and fr, and
-walks every bundle for the glyph.
-
-**`utils/currencies.ts` cannot declare `'use client'`.** `Pricing.tsx` and the terms-of-service page are
-server components that import it for `amountFormatter`, which would become a client reference they cannot
-call; `useCurrencyFormatter` beside it is called only from client components (`Donate.tsx`, `CheckoutForm.tsx`).
-
-**`hooks/useAutoHeight.tsx` takes `deps` and nothing else, and its zero-height retry fires only at mount.**
-Its single caller, [`core/animate/effects/AutoHeight.tsx`](./modules/core/animate/effects/AutoHeight.tsx),
-passes `deps` alone, and `borderBoxExtra` adds only the parent's padding and border, since
-`getBoundingClientRect().height` already includes the element's own. The retry reads like a safety net for a
-late layout and is not one: the second `useLayoutEffect` is keyed on `[height, measure]` and re-measures
-while `height === 0`, but `measure` is stable and `height` cannot change while it is stuck at zero, so the
-effect runs at mount and never again, which is what its test asserts. Making the retry real is a behaviour
-change and belongs in its own commit.
-
-**`hooks/useStoresReady.ts`'s effect depends on the state it sets, and that costs one pass, not a loop.**
-It reads as churn (its consumers, an effect keyed on `hydrationStatus`, subscriptions torn down and
-rebuilt on every transition), and it is not. `obfuscatedStorage` is synchronous, so every store reports
-`hasHydrated()` on the first effect; the early-return guard sees the *stale* closure value and subscribes
-anyway, the state flips to all-true, and the re-run unsubscribes and returns. One subscribe and one
-unsubscribe per store per mount, which [`useStoresReady.test.ts`](./hooks/useStoresReady.test.ts) pins with an exact call count. It cannot
-spin either: the `setHydrationStatus` updater returns the previous object identity when nothing settled, so
-React bails out rather than re-rendering. Do not "fix" the dependency array on sight.
-
-**`hooks/useTutorial.tsx` waits for the first step's anchor to stop moving, and nothing else.** driver.js
-measures its highlight once and re-measures only on resize, scroll or click, so starting mid-animation leaves
-the cutout and popover at the wrong place for the whole step. Each simpler signal fails here:
-
-- **Waiting for the anchor to *exist* is useless.** `CollapsibleContent` passes `keepMounted` and forces
-  `display: block`, so `sidebar-step-1` is in the DOM while the rail is collapsed.
-- **Waiting on `transitionend` ends early.** It bubbles, and `collapsible='icon'` re-styles the whole subtree,
-  so a 150 ms descendant transition resolves the wait ~250 ms before the container's own `duration-400`.
-- **A timeout is not a signal.** The mobile drawer animates on a motion spring, which emits no CSS transition
-  event at all, and the desktop container selector does not exist on mobile.
-
-`waitForAnchorToSettle` polls `getBoundingClientRect` and resolves once the rounded rect has been identical
-for three consecutive frames, never before six frames have passed: that floor is what stops it resolving on
-the pre-commit state, since React has not yet flipped the sidebar when the wait begins. A 90-frame cap keeps
-a tour that never settles from hanging. The same code covers both viewports and both animation kinds because
-it measures the thing that actually matters.
-
-**The same hook reads the sidebar flag that matches the viewport, and destroys the tour on
-unmount.** `useSidebar()` exposes independent flags: `open` for the desktop rail and `openMobile` for
-the drawer. `open` defaults to `true` and mobile never writes it, so the hook picks the flag by
-`useIsMobile()`; reading `open` alone never opens the drawer below `lg`, and the opening steps, all anchored
-inside `AppSidebar`, land on driver.js's dummy-element fallback with nothing highlighted. The driver client is
-a module-level singleton, so without the `destroy()` on unmount its overlay and window listeners survive a
-client-side navigation away from the planner.
-
-**driver.js fills `{{current}}` and `{{total}}` in the progress label, and the hook hands them in as ICU
-values.** `tutorial.progressText` is one message per locale (`{current} of {total}`), called with
-`{ current: "{{current}}", total: "{{total}}" }`, so a translator moves `{current}` and `{total}` and never
-writes the double braces; `useTutorial.test.ts` formats it in every locale and fails when either placeholder
-is lost.
-
-## Testing
-
-Tests run under Vitest with `happy-dom`. [`vitest.setup.ts`](../../vitest.setup.ts) registers Testing Library's `cleanup`.
-
-Trees are excluded from the run in [`vitest.config.ts`](../../vitest.config.ts): `assets/icons/**`, `i18n/messages/**` and `modules/bones/**`. Coverage excludes those plus [`modules/core/animate/icons/`](./modules/core/animate/icons), all but [`Icon.tsx`](./modules/core/animate/icons/Icon.tsx), which is tested. They are data or generated output, and a coverage number over them would be noise.
+- `useCalculationsWorker.ts` caps the auto-suggested count only to protect Removed Days: an unchanged budget caps
+  the request at the Suggested Days still active, a changed one sends no cap, and with no Removed Days no cap is sent.
+  The last rule is not an optimisation: after an Alternative is applied, a cap would re-plan it at its own day count
+  and ratchet downwards on every later run. A cap of `0` is dropped, because the stored empty plan would otherwise
+  re-derive `0` forever.
+- The same hook reads `manualDays`, `removedSuggestedDays` and `currentSelection` through `getState()` inside
+  `triggerCalculation`, never through its selector: `CalendarList.tsx` lists `triggerCalculation` as an effect
+  dependency, so every selected field is a re-plan trigger, and a hand-edited day there would move the Suggested
+  Days on every click.
+- Its unmount cleanup clears `isCalculating` before it terminates the Worker, because termination drops the reply
+  that would have cleared it and the holidays store is module-global.
+- `useStoresReady.ts`'s effect depends on the state it sets, which costs one subscribe and one unsubscribe per store,
+  not a loop: `obfuscatedStorage` is synchronous and the updater returns the same object when nothing settled. Its
+  test pins the call count; leave the dependency array alone.
+- `useAutoHeight.tsx`'s zero-height retry looks like a safety net and is not one: `measure` is stable and `height`
+  cannot move while stuck at zero, so it runs at mount only. Making it real is a behaviour change.
+- `useTutorial.tsx` waits for the first anchor's rect to hold still for three frames, never before six and at most
+  90, because driver.js measures once and re-measures only on resize, scroll or click. Simpler signals fail: the
+  anchor exists while collapsed (`keepMounted`), `transitionend` bubbles from a shorter descendant transition, and
+  the mobile drawer's motion spring emits no CSS transition event.
+- The same hook picks `openMobile` or `open` by `useIsMobile()`, since mobile never writes `open`, and destroys the
+  tour on unmount because the driver client is a module singleton whose overlay would survive navigation.
+- `tutorial.progressText` takes `{current}` and `{total}` as ICU values that the hook fills with driver.js's
+  `{{current}}` and `{{total}}`, so a translator never writes the double braces.

@@ -48,7 +48,7 @@ astro.config.ts    Starlight config, the @ui alias, the sidebar
 wrangler.toml      environments: production and development
 ```
 
-Read [`AGENTS.md`](./AGENTS.md) before changing anything: it maps the site and the seams it shares with the app.
+Read [`AGENTS.md`](./AGENTS.md) before changing anything: it holds the seams the site shares with the app and the gotchas its code does not show.
 The rules a review holds the site to are the *Docs site* section of
 [`CODING_STANDARDS.md`](../../CODING_STANDARDS.md).
 

@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-The [overview](/architecture/overview/) measures the dependency graph; this page walks each node of it: what a layer holds, where it runs, what it may import and the rules that shape it. Each layer's `AGENTS.md` has its map and gotchas, and [`CODING_STANDARDS.md`](https://github.com/fbuireu/forever-pto/blob/main/CODING_STANDARDS.md) has the rules a review applies; this page is the tour, not a second copy.
+The [overview](/architecture/overview/) measures the dependency graph; this page walks each node of it: what a layer holds, where it runs, what it may import and the rules that shape it. Each layer's `AGENTS.md` has its couplings and gotchas, and [`CODING_STANDARDS.md`](https://github.com/fbuireu/forever-pto/blob/main/CODING_STANDARDS.md) has the rules a review applies; this page is the tour, not a second copy.
 
 ```mermaid
 ---
@@ -104,7 +104,7 @@ Not a layer but a single file at the root of `src`, kept at the pre-Next-16 name
 - **An event carries what a handler acts on.** `PaymentSucceededEvent` is `paymentId`, `email`, `status` and `latestChargeId`, and the handler reads every one; the Stripe adapter that builds it fails with `MissingDonorEmailError` rather than build an event with a blank address, because Premium is keyed by that address ([ADR 0008](https://github.com/fbuireu/forever-pto/blob/main/docs/adr/0008-premium-derived-from-payment.md)).
 - **Neither contract is lint-enforced.** Biome has no import-boundary rule; the contract suite compares the measured graph against the overview's table, holds every file under `apps/web/src/domain/`, tests included, to no Effect, no infrastructure and no vendor SDK, and holds the calendar to its list.
 
-`apps/web/src/domain/calendar/AGENTS.md` is the engine's own guide, with its public API, invariants and the traps a change falls into.
+`apps/web/src/domain/calendar/AGENTS.md` is the engine's own guide, with its couplings, invariants and the traps a change falls into.
 
 ## `infrastructure/`: the only layer that reaches outward
 

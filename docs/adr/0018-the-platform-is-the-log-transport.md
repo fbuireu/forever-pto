@@ -124,7 +124,7 @@ The rejected alternatives are the ones listed above.
   byte for byte what it was.
 - Where this bites: the *Deploy* section of [`apps/web/AGENTS.md`](../../apps/web/AGENTS.md), the clients guide at
   [`apps/web/src/infrastructure/clients/AGENTS.md`](../../apps/web/src/infrastructure/clients/AGENTS.md), the
-  dynamic-import paragraphs in [`apps/web/src/ui/AGENTS.md`](../../apps/web/src/ui/AGENTS.md) and
+  dynamic-import notes in [`apps/web/src/application/AGENTS.md`](../../apps/web/src/application/AGENTS.md) and
   [`apps/web/src/application/stores/AGENTS.md`](../../apps/web/src/application/stores/AGENTS.md), the
   `noConsole` gotcha in [`AGENTS.md`](../../AGENTS.md), and the published wiki's *Observability*, *Secrets*
   and *Tooling* pages.
