@@ -138,7 +138,8 @@ spanning `apps/web` and `apps/docs` therefore lands as one commit in both change
 releases. Keep a pull request to one package where you can; the `cross-package-notice` job comments when one
 spans both and does not block it, because a change that genuinely spans both is legitimate.
 
-Do **not** add a `Co-Authored-By` trailer for an AI assistant to a commit or a pull request.
+Leave AI assistants out of the attribution of a commit or a pull request: no `Co-Authored-By` or `Claude-Session`
+trailer, and no "Generated with Claude Code" line in the description, which the squash merge copies into `main`.
 
 ## The docs are part of the change
 

@@ -115,12 +115,14 @@ Astro's JSX namespace applied to React components as errors.
 
 ## Shared tooling
 
-**One Biome config, at the root, for both packages**, and neither package carries one or any Biome script of its own:
-`--changed` needs the git root to compare against. Its `files.includes` exclusions are repo-relative paths, so a move
-has to re-prefix them, and so are the files the `noDefaultExport` override exempts (the Next file conventions, the
-`next-intl` request config, the Playwright global setup): a new Next convention file or a moved exemption needs its
-entry. `.astro` files keep the linter but lose `noUnusedImports` and `noUnusedVariables` through an `overrides` entry,
-because Biome parses only their frontmatter; `astro check` covers them.
+**One Biome config, at the root, for both packages**, and neither package carries one of its own. The repo-wide Biome
+scripts are the root's, because `--changed` needs the git root to compare against; `apps/web` also keeps `lint*` and
+`format*` scripts that run the same commands over that package alone, and `apps/docs` has none. The config's
+`files.includes` exclusions are repo-relative paths, so a move has to re-prefix them, and so are the files the
+`noDefaultExport` override exempts (the Next file conventions, the `next-intl` request config, the Playwright global
+setup): a new Next convention file or a moved exemption needs its entry. `.astro` files keep the linter but lose
+`noUnusedImports` and `noUnusedVariables` through an `overrides` entry, because Biome parses only their frontmatter;
+`astro check` covers them.
 
 **One lockfile, at the root.** [`.gitignore`](.gitignore) carries `apps/*/pnpm-lock.yaml` so a stray per-package
 lockfile cannot shadow the workspace resolution.
@@ -130,8 +132,9 @@ installed for both packages and belong to neither; its `devDependencies` are the
 
 ## Conventions
 
-- **Conventional commits** (commitlint + husky). semantic-release owns versioning. Do NOT add a Co-Authored-By /
-  Claude trailer to commits or PRs.
+- **Conventional commits** (commitlint + husky). semantic-release owns versioning. Commits and pull requests carry
+  the author's name alone: no `Co-Authored-By` or `Claude-Session` trailer, and no "Generated with Claude Code" line
+  in a pull request body, which the squash merge copies into `main`.
 - **One package per pull request.** The repo squash-merges, and a release is attributed to a package by the paths the
   commit touches, so a PR spanning both packages lands in both changelogs.
 

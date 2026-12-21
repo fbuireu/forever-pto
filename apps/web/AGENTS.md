@@ -34,8 +34,10 @@ The vocabulary is the repo glossary's; see [`GLOSSARY.md`](../../GLOSSARY.md).
 
 ## Commands
 
-These run inside this package. Every one of them also has a passthrough at the repo root, which is what the
-repository guide documents; use whichever fits where you are.
+These run inside this package, and each has a root script of the same name, which is what the repository guide
+documents. The root's `dev`, `build`, `preview`, `cf:build`, `cf:typegen` and `test:e2e` pass through to this
+package; its `lint:all` lints the whole repo, its `typecheck` adds the root and `apps/docs`, and its `test:ut` and
+`test:ut:coverage` add the root's own suite under `tests/`.
 
 ```bash
 pnpm dev                # next dev --turbopack
