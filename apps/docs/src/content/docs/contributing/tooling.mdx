@@ -42,4 +42,4 @@ The active config is [`.lintstagedrc.json`](https://github.com/fbuireu/forever-p
 
 ## Dependency management
 
-Renovate (`.github/renovate.json`) pins everything (including action SHAs), runs twice a month and automerges pin, digest, patch, minor and lockfile updates once the required checks pass; see [Renovate](/infra/renovate/). pnpm policy lives in `pnpm-workspace.yaml`: an `allowBuilds` whitelist for postinstall scripts, a minimum release age for new versions, and `patchedDependencies` for the `vaul` patch, the only one.
+Renovate (`.github/renovate.json`) pins everything (including action SHAs), runs once a week and automerges pin, digest, patch, minor and lockfile updates once the required checks pass; see [Renovate](/infra/renovate/). pnpm policy lives in `pnpm-workspace.yaml`: an `allowBuilds` whitelist for postinstall scripts, a minimum release age for new versions, and `patchedDependencies` for the `vaul` patch, the only one.
