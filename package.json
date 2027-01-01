@@ -67,7 +67,7 @@
 		"lint-staged": "17.5.1",
 		"semantic-release": "25.0.9",
 		"semantic-release-monorepo": "8.0.2",
-		"typescript": "7.0.2",
+		"typescript": "7.1.2",
 		"vitest": "5.1.2"
 	}
 }
