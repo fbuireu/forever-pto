@@ -1,3 +1,10 @@
+# [forever-pto-web-v1.19.1](https://github.com/fbuireu/forever-pto/compare/web-v1.19.0...web-v1.19.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update dependency react-email to v6.11.23 ([#486](https://github.com/fbuireu/forever-pto/issues/486)) ([a6776d7](https://github.com/fbuireu/forever-pto/commit/a6776d781f122d5462f099b5831b0bfec3b12b95))
+
 # [forever-pto-web-v1.19.0](https://github.com/fbuireu/forever-pto/compare/web-v1.18.6...web-v1.19.0) (2026-12-18)
 
 
